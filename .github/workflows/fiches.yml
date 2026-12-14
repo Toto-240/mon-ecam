@@ -57,7 +57,8 @@ jobs:
         name: Créer les fiches
         working-directory: main
         env:
-          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD_NEW || secrets.APP_PASSWORD }}
+          APP_PASSWORD_OLD: ${{ secrets.APP_PASSWORD }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

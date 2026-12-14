@@ -31,7 +31,8 @@ jobs:
       - run: pip install -q requests "cryptography>=42"
       - name: Préparer les horaires
         env:
-          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD_NEW || secrets.APP_PASSWORD }}
+          APP_PASSWORD_OLD: ${{ secrets.APP_PASSWORD }}
           GRANDLYON_LOGIN: ${{ secrets.GRANDLYON_LOGIN }}
           GRANDLYON_PASSWORD: ${{ secrets.GRANDLYON_PASSWORD }}
         run: python tcl.py
