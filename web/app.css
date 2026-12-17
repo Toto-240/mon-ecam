@@ -1009,15 +1009,15 @@ html.printing .reader, html.printing #print-sheet { display: none !important; }
 
 /* ===================== Design L : néon léger (sombre, fin, aéré, cyan / violet) ===================== */
 :root, :root:not(.x) {
-  --paper: #06080F; --surface: transparent; --ink: #DCE2F2; --muted: #7C87A6; --dim: #4E587A; --line: rgba(255,255,255,.07);
+  --paper: #06080F; --surface: #0B0F1C; --ink: #DCE2F2; --muted: #7C87A6; --dim: #4E587A; --line: rgba(255,255,255,.07);
   --ecam: #22D3EE; --accent: #22D3EE; --accent-ink: #04121A; --accent-soft: rgba(34,211,238,.09); --accent-text: #67E8F9;
-  --soft: rgba(255,255,255,.04); --hero: transparent; --hero-2: transparent; --hero-muted: #7C87A6; --violet: #A78BFA;
+  --soft: rgba(255,255,255,.04); --hero: #0B0F1C; --hero-2: #0B0F1C; --hero-muted: #7C87A6; --violet: #A78BFA;
   --cm: #A78BFA; --td: #22D3EE; --tp: #34D399; --ds: #FB7185; --ev: #7C87A6; color-scheme: dark;
 }
 @media (prefers-color-scheme: light), (prefers-color-scheme: dark) {
-  :root { --paper: #06080F; --surface: transparent; --ink: #DCE2F2; --muted: #7C87A6; --line: rgba(255,255,255,.07);
+  :root { --paper: #06080F; --surface: #0B0F1C; --ink: #DCE2F2; --muted: #7C87A6; --line: rgba(255,255,255,.07);
     --ecam: #22D3EE; --accent: #22D3EE; --accent-ink: #04121A; --accent-soft: rgba(34,211,238,.09); --accent-text: #67E8F9;
-    --soft: rgba(255,255,255,.04); --hero: transparent; --hero-2: transparent; --hero-muted: #7C87A6;
+    --soft: rgba(255,255,255,.04); --hero: #0B0F1C; --hero-2: #0B0F1C; --hero-muted: #7C87A6;
     --cm: #A78BFA; --td: #22D3EE; --tp: #34D399; --ds: #FB7185; --ev: #7C87A6; color-scheme: dark; }
 }
 html, body { background: #06080F; }
@@ -1042,7 +1042,7 @@ h2, .a-h { font-size: .6rem !important; font-weight: 500 !important; text-transf
   margin: 20px 0 6px !important; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 
 /* plus de « cases » : fonds transparents, simples traits fins */
-.card, .list, .matiere, .a-card, .a-list, .plus-tile, .due, .memo-today, .sheet-card, .plan-day {
+main .card, main .list, main .matiere, main .a-card, main .a-list, main .plus-tile, main .due, main .memo-today, main .plan-day {
   background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 .list > *, .a-list li, .slot { border-color: var(--line) !important; }
 .list, .a-list { padding-left: 0 !important; padding-right: 0 !important; }
@@ -1176,3 +1176,14 @@ h2, .a-h { font-size: .6rem !important; font-weight: 500 !important; text-transf
 .plus-list li, .plus-list > * { padding-top: 4px !important; padding-bottom: 4px !important; }
 .plus-list .chev { font-size: 1rem; opacity: .5; }
 .plus-list .item *, .plus-list li * { font-size: .78rem !important; font-weight: 400 !important; }
+
+/* fenêtres par-dessus la page : fond plein (jamais transparent) */
+.sheet { background: rgba(0,0,0,.62) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.sheet-card { background: #0B0F1C !important; border: 1px solid var(--line) !important; border-bottom: 0 !important;
+  border-radius: 16px 16px 0 0 !important; box-shadow: 0 -10px 40px rgba(0,0,0,.6) !important; }
+.reader, .lock { background: #06080F !important; }
+
+/* pas de zoom : ni double-tap, ni zoom automatique sur les champs (iOS zoome si le texte fait moins de 16 px) */
+html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+input, select, textarea, .field { font-size: 16px !important; }

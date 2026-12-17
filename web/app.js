@@ -1,4 +1,6 @@
 "use strict";
+/* pas de zoom au pincement ni au double-tap (iPhone) */
+["gesturestart", "gesturechange", "gestureend"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
