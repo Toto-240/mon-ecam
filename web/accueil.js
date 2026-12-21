@@ -62,7 +62,7 @@
     if (!list.length) return "";
     const title = today.length ? "Ta journée" : `${relDay(list[0].d0).replace(/^./, (c) => c.toUpperCase())}`;
     return `<h2 class="a-h">${esc(title)}</h2>
-      <ul class="a-list">${list.map((e) => `<li class="${e.d1 <= NOW ? "past" : ""}">
+      <ul class="a-list">${list.map((e) => `<li class="${e.d1 <= NOW ? "past" : ""}" style="--c:var(--${({ CM: "cm", TD: "td", TP: "tp", DS: "ds" })[e.type] || "ev"})">
         <span class="a-time">${esc(fmtTime(e.d0))}</span>
         <span class="a-grow"><b>${esc(e.matiere)}</b><small>${esc([e.type, e.salle, e.prof].filter(Boolean).join(" · "))}</small></span>
         ${e.type === "DS" ? '<span class="a-tag ds">DS</span>' : ""}</li>`).join("")}</ul>`;
@@ -76,10 +76,10 @@
     const jours = d0 ? Math.ceil((startOfDay(d0.d0) - startOfDay(NOW)) / 864e5) : 0;
     return `<div class="a-tiles">
       <button type="button" class="a-card a-tile" data-a-goto="rendre">
-        <small>À rendre</small><b class="big">${rendre.length}</b>
+        <span class="t-ico o">${svg('<path d="M4 13l3-8h10l3 8v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h5l1 2h4l1-2h5"/>')}</span><small>À rendre</small><b class="big">${rendre.length}</b>
         <small>${r0 ? esc(`${r0.titre}`).slice(0, 60) : "Rien pour l'instant"}</small></button>
       <button type="button" class="a-card a-tile" data-a-goto="ds">
-        <small>Prochain DS</small><b class="big">${d0 ? (jours <= 0 ? "Auj." : jours === 1 ? "Demain" : `J-${jours}`) : "—"}</b>
+        <span class="t-ico v">${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>')}</span><small>Prochain DS</small><b class="big">${d0 ? (jours <= 0 ? "Auj." : jours === 1 ? "Demain" : `J-${jours}`) : "—"}</b>
         <small>${d0 ? esc(d0.matiere) : "Aucun DS prévu"}</small></button>
     </div>`;
   }

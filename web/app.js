@@ -649,6 +649,13 @@ document.querySelectorAll("#pane-plus [data-goto], #pane-plus [data-click]").for
     if (b.dataset.open) { const d = $(b.dataset.open); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); } }
   };
 });
+/* Plus › Mode jour / nuit */
+{
+  const seg = document.querySelectorAll(".theme-seg [data-theme]");
+  const marque = () => { const t = store.get("ecam-theme") || "auto"; seg.forEach((b) => b.setAttribute("aria-pressed", b.dataset.theme === t)); };
+  seg.forEach((b) => { b.onclick = () => { store.set("ecam-theme", b.dataset.theme); window.appliquerTheme?.(); marque(); }; });
+  marque();
+}
 /* Plus › Se déconnecter : efface le mot de passe de cet appareil, l'appli redemande le mot de passe */
 $("#logout").onclick = () => {
   store.del("ecam-pw");
