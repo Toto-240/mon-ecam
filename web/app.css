@@ -1158,3 +1158,48 @@ html.nuit .sheet-card { background: #101012 !important; border-top: 1px solid va
 .btn:not(.primary) { background: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
 html:not(.nuit) .sheet-card { background: var(--surface) !important; }
 html:not(.nuit) .sheet-card .card, html:not(.nuit) .sheet-card .list { background: var(--paper); box-shadow: none; }
+#sync .sync-ico { display: block; }
+
+/* ===================== Ordinateur (écran large) : barre latérale à gauche, contenu sur 2 colonnes ===================== */
+@media (min-width: 1000px) {
+  body { padding: 0 0 40px 248px; }
+  .panes { top: 0; bottom: 0; left: 0; right: auto; width: 248px; height: auto; flex-direction: column; justify-content: flex-start !important;
+    align-items: stretch; gap: 4px !important; padding: 28px 16px !important; border-top: 0; border-right: 1px solid var(--line); overflow: visible; }
+  .panes::before { content: "Mon ECAM"; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); padding: 0 12px 22px; order: -2; }
+  .panes button { flex: none !important; flex-direction: row !important; justify-content: flex-start; gap: 14px !important; width: 100%; min-width: 0 !important;
+    padding: 12px 14px !important; border-radius: 14px; font-size: .98rem !important; font-weight: 600; color: var(--muted); }
+  .panes button:hover { background: var(--soft); color: var(--ink); }
+  .panes button[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); }
+  .panes button svg { width: 22px; height: 22px; }
+  .panes .badge { position: static; transform: none; margin-left: auto; }
+  .panes .fab { order: -1; margin-bottom: 14px; background: linear-gradient(135deg, #4F46E5, #7C3AED) !important; color: #fff !important; justify-content: center;
+    box-shadow: 0 10px 22px -10px rgba(79,70,229,.7); }
+  .panes .fab .fab-in { width: auto; height: auto; margin: 0; background: none !important; box-shadow: none !important; }
+  .panes .fab .fab-in svg { width: 22px; height: 22px; }
+  .panes .fab > span:not(.fab-in):not(.rec-dot)::before { content: "Enregistrer un cours"; }
+  .panes .fab > span:not(.fab-in):not(.rec-dot) { font-size: 0; } .panes .fab > span:not(.fab-in):not(.rec-dot)::before { font-size: .98rem; }
+  .panes .fab .rec-dot { position: static; transform: none; }
+
+  .top, main, main.pane, .subtabs, .back-plus, .memo-banner { max-width: 1120px; margin-left: auto; margin-right: auto; }
+  .top { padding: 36px 40px 10px; }
+  main { padding: 0 40px; }
+  .subtabs, .back-plus, .memo-banner { width: calc(100% - 80px); max-width: 1040px; }
+  .top h1#pane-title { font-size: 2.6rem; }
+
+  /* accueil : à gauche le prochain cours et les cartes, à droite ta journée et les tuiles */
+  #pane-accueil:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  #pane-accueil > * { grid-column: 1; }
+  #pane-accueil > #accueil-bas { grid-column: 2; grid-row: 1 / span 6; }
+  #accueil-bas .a-h:first-child { margin-top: 0; }
+  .a-title { font-size: 2.2rem; }
+  .a-hero { padding: 28px; }
+
+  /* Plus : les groupes sur 2 colonnes */
+  #pane-plus:not([hidden]) { columns: 2; column-gap: 28px; }
+  #pane-plus .p-sec { break-after: avoid; }
+  #pane-plus .p-grp { break-inside: avoid; margin-bottom: 18px; }
+  #pane-plus .p-sec:first-of-type { margin-top: 0; }
+  .p-row:hover { background: var(--soft); }
+
+  .sheet-card { max-width: 560px; }
+}
