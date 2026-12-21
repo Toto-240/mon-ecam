@@ -1172,14 +1172,8 @@ html:not(.nuit) .sheet-card .card, html:not(.nuit) .sheet-card .list { backgroun
   .panes button[aria-current="page"] { background: var(--accent-soft); color: var(--accent-text); }
   .panes button svg { width: 22px; height: 22px; }
   .panes .badge { position: static; transform: none; margin-left: auto; }
-  .panes .fab { order: -1; margin-bottom: 14px; background: linear-gradient(135deg, #4F46E5, #7C3AED) !important; color: #fff !important; justify-content: center;
-    box-shadow: 0 10px 22px -10px rgba(79,70,229,.7); }
-  .panes .fab .fab-in { width: auto; height: auto; margin: 0; background: none !important; box-shadow: none !important; }
-  .panes .fab .fab-in svg { width: 22px; height: 22px; }
-  .panes .fab > span:not(.fab-in):not(.rec-dot)::before { content: "Enregistrer un cours"; }
-  .panes .fab > span:not(.fab-in):not(.rec-dot) { font-size: 0; } .panes .fab > span:not(.fab-in):not(.rec-dot)::before { font-size: .98rem; }
-  .panes .fab .rec-dot { position: static; transform: none; }
-
+  .panes .fab, .encours-actions .ea.rec { display: none !important; }
+  .encours-actions { grid-template-columns: repeat(2, 1fr); }
   .top, main, main.pane, .subtabs, .back-plus, .memo-banner { max-width: 1120px; margin-left: auto; margin-right: auto; }
   .top { padding: 36px 40px 10px; }
   main { padding: 0 40px; }
