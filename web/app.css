@@ -1197,3 +1197,9 @@ html:not(.nuit) .sheet-card .card, html:not(.nuit) .sheet-card .list { backgroun
 
   .sheet-card { max-width: 560px; }
 }
+
+/* bouton « ‹ Jarvis » : seulement quand Mon ECAM est ouvert dans l'appli Jarvis */
+.vers-jarvis { display: none; }
+html.dans-jarvis .vers-jarvis { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 6px -4px; padding: 6px 12px 6px 8px; border: 0; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent-text); font: 600 .9rem/1 inherit; font-family: inherit; cursor: pointer; }
+@media (min-width: 1000px) { html.dans-jarvis .vers-jarvis { display: none; } }

@@ -5,7 +5,7 @@
 
 const LNotif = window.Capacitor?.isNativePlatform?.() ? window.Capacitor?.Plugins?.LocalNotifications : null;
 const RAPPELS_KEY = "ecam-rappels";      // "off" pour les couper
-const RAPPEL_ID0 = 1000, RAPPEL_MAX = 60;               // iOS garde au plus 64 notifications programmées
+const RAPPEL_ID0 = 1000, RAPPEL_MAX = window.DANS_JARVIS ? 20 : 60;   // iOS garde au plus 64 notifications programmées (dans Jarvis, on partage avec ses rappels)
 
 const rappelsOn = () => store.get(RAPPELS_KEY) !== "off";
 const atHour = (d, h, m = 0) => { const x = new Date(d); x.setHours(h, m, 0, 0); return x; };

@@ -16,6 +16,13 @@
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = nuit ? "#000000" : "#F2F3F7";
   };
   window.appliquerTheme();
+  /* ouvert depuis Jarvis (même appli) : on le retient pour afficher le bouton « ‹ Jarvis » */
+  try {
+    var u = new URL(location.href);
+    if (u.searchParams.get("jarvis") === "1") { localStorage.setItem("ecam-jarvis", "1"); u.searchParams.delete("jarvis"); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+    window.DANS_JARVIS = localStorage.getItem("ecam-jarvis") === "1" && !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (window.DANS_JARVIS) document.documentElement.classList.add("dans-jarvis");
+  } catch (e) { window.DANS_JARVIS = false; }
   if (mq.addEventListener) mq.addEventListener("change", window.appliquerTheme);
 })();
 </script>
@@ -31,6 +38,7 @@
 <body>
 <header class="top">
   <div class="top-l">
+    <button type="button" id="vers-jarvis" class="vers-jarvis" onclick="location.href='capacitor://localhost/'" aria-label="Revenir à Jarvis">‹ Jarvis</button>
     <p id="today" class="kicker">Mon ECAM</p>
     <h1 id="pane-title">Aujourd'hui</h1>
     <p id="maj" class="muted"></p>
