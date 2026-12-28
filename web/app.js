@@ -429,6 +429,7 @@ function renderAll() {
   window.renderCloud?.();
   window.planRappels?.();
   window.planReveils?.();
+  window.planWidget?.();
 }
 
 /* ---------- Données chiffrées (data.enc publié par GitHub) ---------- */
