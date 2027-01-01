@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07060d">
+<title>MultiLive</title>
+<style>
+:root{--fond:#07060d;--carte:#15131f;--ligne:rgba(255,255,255,.1);--texte:#f4f2ff;--doux:#a19db8;--acc:#9146ff;--acc2:#53fc18;--rouge:#ff4d6d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:6px;padding:6px 8px;flex:none}
+header h1{font-size:17px;margin:0 auto 0 4px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+header h1 i{width:8px;height:8px;border-radius:50%;background:var(--rouge);box-shadow:0 0 8px var(--rouge);animation:pouls 1.6s infinite}
+@keyframes pouls{50%{opacity:.35}}
+.hb{border:0;background:var(--carte);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.hb.on{background:var(--acc)}
+.hb.retour{background:none;color:#8ab4ff;padding-left:2px}
+#corps{flex:1;display:flex;min-height:0;gap:6px;padding:0 6px calc(6px + env(safe-area-inset-bottom))}
+#grille{flex:1;position:relative;min-width:0;min-height:0}
+.tuile{position:absolute;border-radius:12px;overflow:hidden;background:#000;transition:left .25s,top .25s,width .25s,height .25s;box-shadow:0 0 0 1px var(--ligne)}
+.tuile.son{box-shadow:0 0 0 2px var(--acc2)}
+.tuile .lecteur,.tuile iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tuile .voile{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:6px;background:linear-gradient(rgba(0,0,0,.65),transparent 35%,transparent 65%,rgba(0,0,0,.65));opacity:0;pointer-events:none;transition:opacity .2s}
+.tuile.cmd .voile{opacity:1;pointer-events:auto}
+.tuile .touche{position:absolute;inset:0;z-index:1}
+.tuile.cmd .touche{display:none}
+.v-haut,.v-bas{display:flex;align-items:center;gap:6px}
+.v-nom{font-size:13px;font-weight:700;margin-right:auto;text-shadow:0 1px 3px #000;display:flex;align-items:center;gap:5px;min-width:0}
+.v-nom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf{font-size:10px;font-weight:800;padding:2px 5px;border-radius:5px;background:var(--acc)}
+.pf.youtube{background:#ff0033}.pf.kick{background:var(--acc2);color:#000}
+.vb{border:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:10px;padding:7px 10px;font-size:14px;font-weight:600}
+.vb.x{margin-left:auto}
+.badge-son{position:absolute;top:6px;right:6px;z-index:1;font-size:12px;background:rgba(0,0,0,.55);border-radius:8px;padding:2px 6px;pointer-events:none}
+#chat{flex:none;display:none;border-radius:12px;overflow:hidden;background:var(--carte);box-shadow:0 0 0 1px var(--ligne);position:relative}
+#chat.ouvert{display:block}
+#chat iframe{width:100%;height:100%;border:0}
+#chat .vide{padding:20px;color:var(--doux);font-size:14px;line-height:1.5;text-align:center}
+#corps.portrait{flex-direction:column}
+#corps.portrait #chat{height:38%}
+#corps.paysage #chat{width:min(340px,32%)}
+#accueil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:20px;color:var(--doux)}
+#accueil b{color:var(--texte);font-size:20px}
+#accueil .grosb{border:0;background:var(--acc);color:#fff;border-radius:14px;padding:13px 20px;font-size:16px;font-weight:700}
+/* feuille */
+#voile{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none}
+#feuille{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88%;overflow:auto;background:#13111c;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-width:620px;margin:0 auto}
+#feuille.ouverte{transform:none}#voile.ouvert{display:block}
+.f-tete{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.f-tete b{font-size:18px}
+.f-ferme{border:0;background:var(--carte);border-radius:10px;padding:7px 12px;font-weight:600}
+.champ{display:flex;gap:8px}
+.champ input{flex:1;min-width:0;border:1px solid var(--ligne);background:var(--carte);color:var(--texte);border-radius:12px;padding:12px;font-size:16px;font:inherit}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700}
+.btn.sec{background:var(--carte);color:var(--texte)}
+.aide{font-size:12.5px;color:var(--doux);line-height:1.45;margin:8px 2px}
+.seg{display:flex;gap:6px;margin:8px 0}
+.seg button{flex:1;border:1px solid var(--ligne);background:var(--carte);border-radius:10px;padding:8px;font-size:13.5px;font-weight:600}
+.seg button.on{background:var(--acc);border-color:var(--acc)}
+.seg button[data-p=youtube].on{background:#ff0033;border-color:#ff0033}.seg button[data-p=kick].on{background:var(--acc2);border-color:var(--acc2);color:#000}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--doux);margin:16px 2px 8px}
+.favs{display:flex;flex-direction:column;gap:6px}
+.fav{display:flex;align-items:center;gap:8px;background:var(--carte);border-radius:12px;padding:8px 10px}
+.fav b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.fav .dans{font-size:12px;color:var(--acc2);font-weight:700}
+.petitb{border:0;background:rgba(255,255,255,.08);border-radius:9px;padding:7px 10px;font-size:13px;font-weight:600}
+.petitb.ajout{background:var(--acc)}
+.vide2{color:var(--doux);font-size:13.5px;padding:6px 2px}
+.dispo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dispo button{border:1px solid var(--ligne);background:var(--carte);border-radius:12px;padding:12px 6px;font-size:13px;font-weight:600}
+.dispo button.on{border-color:var(--acc);background:rgba(145,70,255,.25)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);background:#fff;color:#111;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;z-index:30;transition:transform .25s;max-width:90%;text-align:center}
+#toast.vu{transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="hb retour" id="retour" hidden>‹ Jarvis</button>
+    <h1><i></i>MultiLive</h1>
+    <button class="hb" id="b-chat" aria-label="Chat">💬</button>
+    <button class="hb" id="b-dispo" aria-label="Disposition">⊞</button>
+    <button class="hb" id="b-ajout">＋ Stream</button>
+  </header>
+  <div id="corps">
+    <div id="grille">
+      <div id="accueil"><b>Plusieurs lives en même temps</b>
+        <span>Ajoute des chaînes Twitch, YouTube ou Kick : elles se rangent toutes seules en grille. Une seule a le son, touche celle que tu veux écouter.</span>
+        <button class="grosb" id="b-ajout2">＋ Ajouter un stream</button></div>
+    </div>
+    <div id="chat"></div>
+  </div>
+</div>
+<div id="voile"></div>
+<div id="feuille"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const HOTE = location.hostname || "localhost";
+const MAX = 9;
+const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const NOMS_PF = {twitch: "Twitch", youtube: "YouTube", kick: "Kick"};
+
+// ---------- état
+let grille = lire("ml-grille", []);          // [{p, id, nom}]
+let favs = lire("ml-favs", []);
+let sonIdx = lire("ml-son", 0), focus = lire("ml-focus", -1), dispo = lire("ml-dispo", "auto"), chatOuvert = lire("ml-chat", false);
+const cle = s => s.p + ":" + s.id.toLowerCase();
+
+// lien partagé : ?s=twitch:zerator,kick:xqc
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("jarvis") === "1") { try { localStorage.setItem("ml-jarvis", "1"); } catch (e) {} }
+  if (q.get("s")) {
+    const l = q.get("s").split(",").map(x => x.split(":")).filter(x => x.length === 2 && NOMS_PF[x[0]] && /^[\w-]{2,60}$/.test(x[1])).map(([p, id]) => ({p, id, nom: id}));
+    if (l.length) { grille = l.slice(0, MAX); sonIdx = 0; focus = -1; ecrire("ml-grille", grille); }
+  }
+})();
+let dansJarvis = false; try { dansJarvis = localStorage.getItem("ml-jarvis") === "1"; } catch (e) {}
+if (dansJarvis) { $("#retour").hidden = false; $("#retour").onclick = () => { location.href = "capacitor://localhost/"; }; }
+
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("vu"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("vu"), 2200); }
+
+// ---------- lire ce que l'utilisateur colle : nom de chaîne ou lien
+function analyser(txt, pfDefaut) {
+  let t = txt.trim();
+  if (!t) return null;
+  let m;
+  if ((m = t.match(/twitch\.tv\/(?:popout\/)?([A-Za-z0-9_]{2,30})/i))) return {p: "twitch", id: m[1]};
+  if ((m = t.match(/kick\.com\/([A-Za-z0-9_-]{2,40})/i))) return {p: "kick", id: m[1]};
+  if ((m = t.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/))) return {p: "youtube", id: m[1]};
+  if ((m = t.match(/youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})/))) return {p: "youtube", id: m[1]};
+  if (/youtube\.com\/@/i.test(t)) return {erreur: "Pour YouTube, colle le lien du live (bouton Partager sur la vidéo en direct), pas celui de la chaîne."};
+  t = t.replace(/^@/, "");
+  if (pfDefaut === "youtube") {
+    if (/^[A-Za-z0-9_-]{11}$/.test(t)) return {p: "youtube", id: t};
+    if (/^UC[A-Za-z0-9_-]{22}$/.test(t)) return {p: "youtube", id: t};
+    return {erreur: "Pour YouTube, colle le lien du live."};
+  }
+  if (pfDefaut === "kick" && /^[A-Za-z0-9_-]{2,40}$/.test(t)) return {p: "kick", id: t};
+  if (/^[A-Za-z0-9_]{2,30}$/.test(t)) return {p: "twitch", id: t};
+  return {erreur: "Je ne reconnais pas ce nom ou ce lien."};
+}
+
+// ---------- lecteurs
+let twitchPret = null;
+function chargerTwitch() {
+  if (twitchPret) return twitchPret;
+  twitchPret = new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://player.twitch.tv/js/embed/v1.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+  return twitchPret;
+}
+const lecteurs = new Map();   // cle -> {el, s, player, iframe}
+function creerLecteur(s) {
+  const el = document.createElement("div");
+  el.className = "tuile";
+  el.innerHTML = `<div class="lecteur"></div><div class="touche"></div><span class="badge-son" hidden>🔊</span>
+    <div class="voile"><div class="v-haut"><span class="v-nom"><em class="pf ${s.p}">${NOMS_PF[s.p]}</em><span>${esc(s.nom || s.id)}</span></span>
+      <button class="vb" data-a="fav" aria-label="Favori">☆</button></div>
+    <div class="v-bas"><button class="vb" data-a="son">🔈 Son ici</button><button class="vb" data-a="focus">⤢</button><button class="vb x" data-a="retirer" aria-label="Retirer">✕</button></div></div>`;
+  const L = {el, s, player: null, iframe: null, muet: true};
+  const zone = el.querySelector(".lecteur");
+  if (s.p === "twitch") {
+    const id = "tw-" + Math.random().toString(36).slice(2);
+    zone.id = id;
+    chargerTwitch().then(() => {
+      L.player = new Twitch.Player(id, {channel: s.id, parent: [HOTE], muted: true, autoplay: true, width: "100%", height: "100%"});
+      L.player.addEventListener(Twitch.Player.READY, () => appliquerSon());
+    }).catch(() => { zone.innerHTML = '<div style="padding:12px;color:#aaa;font-size:13px">Twitch ne répond pas. Vérifie ta connexion.</div>'; });
+  } else if (s.p === "youtube") {
+    const src = s.id.startsWith("UC") && s.id.length === 24
+      ? `https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(s.id)}&autoplay=1&mute=1&playsinline=1&enablejsapi=1`
+      : `https://www.youtube.com/embed/${encodeURIComponent(s.id)}?autoplay=1&mute=1&playsinline=1&enablejsapi=1&rel=0`;
+    zone.innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    L.iframe = zone.querySelector("iframe");
+    L.iframe.addEventListener("load", () => setTimeout(appliquerSon, 800));
+  } else {
+    zone.innerHTML = `<iframe src="https://player.kick.com/${encodeURIComponent(s.id)}?muted=true&autoplay=true" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    L.iframe = zone.querySelector("iframe");
+  }
+  // toucher la vidéo : affiche les commandes quelques secondes
+  el.querySelector(".touche").onclick = () => montrerCmd(el);
+  el.querySelectorAll("[data-a]").forEach(b => b.onclick = ev => { ev.stopPropagation(); action(b.dataset.a, cle(s)); montrerCmd(el); });
+  return L;
+}
+function montrerCmd(el) {
+  document.querySelectorAll(".tuile.cmd").forEach(t => { if (t !== el) t.classList.remove("cmd"); });
+  el.classList.add("cmd"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("cmd"), 3500);
+}
+function muterYt(L, muet) {
+  try { L.iframe.contentWindow.postMessage(JSON.stringify({event: "command", func: muet ? "mute" : "unMute", args: []}), "*"); if (!muet) L.iframe.contentWindow.postMessage(JSON.stringify({event: "command", func: "playVideo", args: []}), "*"); } catch (e) {}
+}
+function appliquerSon() {
+  grille.forEach((s, i) => {
+    const L = lecteurs.get(cle(s)); if (!L) return;
+    const muet = i !== sonIdx;
+    L.el.classList.toggle("son", !muet);
+    L.el.querySelector(".badge-son").hidden = muet;
+    const b = L.el.querySelector('[data-a="son"]'); if (b) b.textContent = muet ? "🔈 Son ici" : "🔊 Son actif";
+    if (s.p === "twitch" && L.player) { try { L.player.setMuted(muet); if (!muet) { L.player.setVolume(1); L.player.play(); } } catch (e) {} }
+    else if (s.p === "youtube" && L.iframe) muterYt(L, muet);
+    else if (s.p === "kick" && L.iframe && L.muet !== muet) {
+      L.iframe.src = `https://player.kick.com/${encodeURIComponent(s.id)}?muted=${muet}&autoplay=true`;
+    }
+    L.muet = muet;
+  });
+}
+
+// ---------- disposition : tuiles 16:9 les plus grandes possible
+function meilleureGrille(n, W, H) {
+  let mieux = {c: 1, r: n, t: 0};
+  for (let c = 1; c <= n; c++) {
+    const r = Math.ceil(n / c), w = Math.min(W / c, (H / r) * 16 / 9);
+    if (w > mieux.t) mieux = {c, r, t: w};
+  }
+  return mieux;
+}
+function placer() {
+  const g = $("#grille"), W = g.clientWidth, H = g.clientHeight, n = grille.length, gap = 6;
+  $("#accueil").style.display = n ? "none" : "flex";
+  const rects = [];
+  if (!n) return;
+  const f = focus >= 0 && focus < n && n > 1 ? focus : -1;
+  if (f >= 0) {
+    // une grande, les autres en bande (en bas en portrait, à droite en paysage)
+    const portrait = H > W * 0.9, autres = n - 1;
+    if (portrait) {
+      // la grande en 16:9 en haut, les autres en grille dans la place qui reste
+      const bigH = Math.min(W * 9 / 16, H * 0.62), resteH = H - bigH - gap;
+      const c = autres <= 1 ? 1 : autres <= 4 ? 2 : 3, r = Math.ceil(autres / c);
+      const w = (W - gap * (c - 1)) / c, h = Math.min((resteH - gap * (r - 1)) / r, w * 9 / 16);
+      let k = 0;
+      for (let i = 0; i < n; i++) {
+        if (i === f) { rects[i] = [0, 0, W, bigH]; continue; }
+        const ligne = Math.floor(k / c), col = k % c; k++;
+        rects[i] = [col * (w + gap), bigH + gap + ligne * (h + gap), w, h];
+      }
+    } else {
+      const bandeW = Math.min(W * 0.28, 320), bigW = W - bandeW - gap, bh = (H - gap * (autres - 1)) / autres;
+      let k = 0;
+      for (let i = 0; i < n; i++) rects[i] = i === f ? [0, 0, bigW, H] : [bigW + gap, (bh + gap) * k++, bandeW, bh];
+    }
+  } else {
+    let c, r;
+    if (dispo === "colonne") { c = 1; r = n; } else if (dispo === "ligne") { c = n; r = 1; }
+    else { const m = meilleureGrille(n, W, H); c = m.c; r = m.r; }
+    const w = (W - gap * (c - 1)) / c, h = (H - gap * (r - 1)) / r;
+    for (let i = 0; i < n; i++) {
+      const ligne = Math.floor(i / c), col = i % c, dansLigne = ligne === r - 1 ? n - c * (r - 1) : c;
+      const decal = (W - (dansLigne * w + (dansLigne - 1) * gap)) / 2;   // dernière ligne centrée
+      rects[i] = [ligne === r - 1 ? decal + col * (w + gap) : col * (w + gap), ligne * (h + gap), w, h];
+    }
+  }
+  grille.forEach((s, i) => {
+    const L = lecteurs.get(cle(s)); if (!L) return;
+    const [x, y, w, h] = rects[i];
+    Object.assign(L.el.style, {left: x + "px", top: y + "px", width: w + "px", height: h + "px"});
+    L.el.querySelector('[data-a="focus"]').textContent = i === focus ? "⤡" : "⤢";
+    L.el.querySelector('[data-a="fav"]').textContent = favs.some(x => cle(x) === cle(s)) ? "★" : "☆";
+  });
+}
+function synchro() {
+  const g = $("#grille"), voulus = new Set(grille.map(cle));
+  for (const [k, L] of lecteurs) if (!voulus.has(k)) { L.el.remove(); lecteurs.delete(k); }
+  grille.forEach(s => { if (!lecteurs.has(cle(s))) { const L = creerLecteur(s); lecteurs.set(cle(s), L); g.appendChild(L.el); } });
+  if (sonIdx >= grille.length) sonIdx = 0;
+  if (focus >= grille.length) focus = -1;
+  ecrire("ml-grille", grille); ecrire("ml-son", sonIdx); ecrire("ml-focus", focus);
+  orientation(); placer(); appliquerSon(); majChat(); gardeEcran();
+}
+function action(a, k) {
+  const i = grille.findIndex(s => cle(s) === k); if (i < 0) return;
+  if (a === "son") { sonIdx = i; ecrire("ml-son", sonIdx); appliquerSon(); majChat(); }
+  if (a === "focus") { focus = focus === i ? -1 : i; ecrire("ml-focus", focus); placer(); }
+  if (a === "retirer") {
+    const s = grille[i]; grille.splice(i, 1);
+    if (sonIdx === i) sonIdx = 0; else if (sonIdx > i) sonIdx--;
+    if (focus === i) focus = -1; else if (focus > i) focus--;
+    synchro(); toast(`${s.nom || s.id} retiré`);
+  }
+  if (a === "fav") { basculerFav(grille[i]); placer(); }
+}
+function basculerFav(s) {
+  const j = favs.findIndex(x => cle(x) === cle(s));
+  if (j >= 0) { favs.splice(j, 1); toast("Retiré des favoris"); } else { favs.push({p: s.p, id: s.id, nom: s.nom || s.id}); toast("⭐ Ajouté aux favoris"); }
+  ecrire("ml-favs", favs);
+}
+function ajouter(s) {
+  if (grille.some(x => cle(x) === cle(s))) { toast("Déjà dans la grille"); return false; }
+  if (grille.length >= MAX) { toast(`${MAX} streams au maximum`); return false; }
+  grille.push({p: s.p, id: s.id, nom: s.nom || s.id});
+  if (grille.length === 1) sonIdx = 0;
+  synchro();
+  if (grille.length === 5) toast("Au-delà de 4, le téléphone chauffe et consomme beaucoup de données");
+  return true;
+}
+
+// ---------- chat (Twitch ou Kick) du stream qui a le son
+function majChat() {
+  const c = $("#chat");
+  c.classList.toggle("ouvert", !!chatOuvert); $("#b-chat").classList.toggle("on", !!chatOuvert);
+  if (!chatOuvert) { c.innerHTML = ""; c.dataset.k = ""; requestAnimationFrame(placer); return; }
+  const s = grille[sonIdx];
+  const k = s ? cle(s) : "";
+  if (c.dataset.k === k && c.innerHTML) return;
+  c.dataset.k = k;
+  if (!s) c.innerHTML = '<div class="vide">Ajoute un stream pour voir son chat.</div>';
+  else if (s.p === "twitch") c.innerHTML = `<iframe src="https://www.twitch.tv/embed/${encodeURIComponent(s.id)}/chat?parent=${encodeURIComponent(HOTE)}&darkpopout"></iframe>`;
+  else if (s.p === "kick") c.innerHTML = `<iframe src="https://kick.com/popout/${encodeURIComponent(s.id)}/chat"></iframe>`;
+  else c.innerHTML = '<div class="vide">Le chat YouTube ne peut pas s\'afficher ici.<br>Donne le son à un stream Twitch ou Kick pour voir son chat.</div>';
+  requestAnimationFrame(placer);
+}
+function orientation() {
+  const portrait = innerHeight > innerWidth;
+  $("#corps").className = portrait ? "portrait" : "paysage";
+}
+
+// ---------- garder l'écran allumé pendant qu'on regarde
+let verrou = null;
+async function gardeEcran() {
+  try {
+    if (grille.length && "wakeLock" in navigator && !verrou && document.visibilityState === "visible") { verrou = await navigator.wakeLock.request("screen"); verrou.addEventListener("release", () => { verrou = null; }); }
+    if (!grille.length && verrou) { verrou.release(); verrou = null; }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", gardeEcran);
+
+// ---------- feuilles
+function feuille(html) { $("#feuille").innerHTML = html; $("#feuille").classList.add("ouverte"); $("#voile").classList.add("ouvert"); }
+function fermer() { $("#feuille").classList.remove("ouverte"); $("#voile").classList.remove("ouvert"); }
+$("#voile").onclick = fermer;
+let pfAjout = "twitch";
+function feuilleAjout() {
+  const dedans = new Set(grille.map(cle));
+  feuille(`<div class="f-tete"><b>Ajouter un stream</b><button class="f-ferme" id="f-x">Fermer</button></div>
+    <div class="seg">${Object.entries(NOMS_PF).map(([p, n]) => `<button data-p="${p}" class="${pfAjout === p ? "on" : ""}">${n}</button>`).join("")}</div>
+    <div class="champ"><input id="f-in" placeholder="${pfAjout === "youtube" ? "Lien du live YouTube" : pfAjout === "kick" ? "Nom de la chaîne Kick" : "Nom de la chaîne, ex. zerator"}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="f-ok">Ajouter</button></div>
+    <p class="aide">Tu peux aussi coller directement un lien Twitch, Kick ou YouTube. ${grille.length}/${MAX} dans la grille.</p>
+    <label class="aide" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f-fav"> Garder aussi dans mes favoris</label>
+    <h3>⭐ Favoris</h3>
+    <div class="favs">${favs.length ? favs.map((f, i) => `<div class="fav"><em class="pf ${f.p}">${NOMS_PF[f.p]}</em><b>${esc(f.nom || f.id)}</b>
+      ${dedans.has(cle(f)) ? '<span class="dans">Dans la grille</span>' : `<button class="petitb ajout" data-fa="${i}">＋</button>`}<button class="petitb" data-fs="${i}" aria-label="Retirer des favoris">✕</button></div>`).join("")
+      : '<div class="vide2">Tes chaînes préférées s\'afficheront ici pour les ajouter en un geste.</div>'}</div>
+    ${favs.length > 1 ? '<button class="btn sec" id="f-tous" style="width:100%;margin-top:10px">Ouvrir tous mes favoris</button>' : ""}
+    ${grille.length ? '<h3>Partager cette grille</h3><button class="btn sec" id="f-lien" style="width:100%">🔗 Copier le lien de la grille</button>' : ""}`);
+  $("#f-x").onclick = fermer;
+  document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { pfAjout = b.dataset.p; feuilleAjout(); $("#f-in").focus(); });
+  const valider = () => {
+    const r = analyser($("#f-in").value, pfAjout);
+    if (!r) return $("#f-in").focus();
+    if (r.erreur) return toast(r.erreur);
+    if ($("#f-fav").checked && !favs.some(x => cle(x) === cle(r))) { favs.push({p: r.p, id: r.id, nom: r.id}); ecrire("ml-favs", favs); }
+    if (ajouter(r)) { fermer(); toast(`${r.id} ajouté`); }
+  };
+  $("#f-ok").onclick = valider;
+  $("#f-in").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); valider(); } };
+  document.querySelectorAll("[data-fa]").forEach(b => b.onclick = () => { if (ajouter(favs[+b.dataset.fa])) feuilleAjout(); });
+  document.querySelectorAll("[data-fs]").forEach(b => b.onclick = () => { favs.splice(+b.dataset.fs, 1); ecrire("ml-favs", favs); feuilleAjout(); placer(); });
+  if ($("#f-tous")) $("#f-tous").onclick = () => { let n = 0; for (const f of favs) { if (grille.length >= MAX) break; if (!grille.some(x => cle(x) === cle(f))) { grille.push({...f}); n++; } } synchro(); fermer(); toast(n ? `${n} favori${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""}` : "Ils sont déjà dans la grille"); };
+  if ($("#f-lien")) $("#f-lien").onclick = async () => {
+    const u = location.origin + location.pathname + "?s=" + grille.map(s => s.p + ":" + s.id).join(",");
+    try { if (navigator.share) await navigator.share({title: "MultiLive", url: u}); else { await navigator.clipboard.writeText(u); toast("Lien copié ✓"); } } catch (e) {}
+  };
+}
+function feuilleDispo() {
+  feuille(`<div class="f-tete"><b>Disposition</b><button class="f-ferme" id="f-x">Fermer</button></div>
+    <div class="dispo">${[["auto", "⊞ Grille auto"], ["colonne", "☰ En colonne"], ["ligne", "⫼ En ligne"]].map(([k, t]) => `<button data-d="${k}" class="${dispo === k && focus < 0 ? "on" : ""}">${t}</button>`).join("")}</div>
+    <p class="aide">« Grille auto » fait les vidéos les plus grandes possible. Tourne le téléphone en paysage pour une vraie grille 2 × 2.<br>
+    Pour mettre un stream en grand, touche-le puis ⤢ : les autres passent en petit à côté.</p>
+    ${grille.length > 1 ? `<h3>Ordre</h3><div class="favs">${grille.map((s, i) => `<div class="fav"><em class="pf ${s.p}">${NOMS_PF[s.p]}</em><b>${esc(s.nom || s.id)}</b>
+      <button class="petitb" data-up="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="petitb" data-dn="${i}" ${i === grille.length - 1 ? "disabled" : ""}>↓</button></div>`).join("")}</div>` : ""}
+    ${grille.length ? '<button class="btn sec" id="f-vider" style="width:100%;margin-top:14px;color:#ff8fa3">Tout enlever</button>' : ""}`);
+  $("#f-x").onclick = fermer;
+  document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { dispo = b.dataset.d; focus = -1; ecrire("ml-dispo", dispo); ecrire("ml-focus", focus); placer(); feuilleDispo(); });
+  const bouger = (i, j) => {
+    const sonCle = grille[sonIdx] && cle(grille[sonIdx]), focCle = grille[focus] && cle(grille[focus]);
+    [grille[i], grille[j]] = [grille[j], grille[i]];
+    sonIdx = Math.max(0, grille.findIndex(s => cle(s) === sonCle)); focus = focCle ? grille.findIndex(s => cle(s) === focCle) : -1;
+    ecrire("ml-grille", grille); ecrire("ml-son", sonIdx); ecrire("ml-focus", focus); placer(); feuilleDispo();
+  };
+  document.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const i = +b.dataset.up; bouger(i, i - 1); });
+  document.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { const i = +b.dataset.dn; bouger(i, i + 1); });
+  if ($("#f-vider")) $("#f-vider").onclick = () => { grille = []; sonIdx = 0; focus = -1; synchro(); fermer(); };
+}
+$("#b-ajout").onclick = feuilleAjout; $("#b-ajout2").onclick = feuilleAjout; $("#b-dispo").onclick = feuilleDispo;
+$("#b-chat").onclick = () => { chatOuvert = !chatOuvert; ecrire("ml-chat", chatOuvert); majChat(); };
+addEventListener("resize", () => { orientation(); requestAnimationFrame(placer); });
+synchro();
+</script>
+</body>
+</html>
